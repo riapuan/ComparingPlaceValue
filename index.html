@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Detective: Comparing Numbers Mission</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Poppins', sans-serif; background-color: #f0f4f8; }
+        .card { transition: all 0.3s ease; }
+        .nav-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .hidden-screen { display: none; }
+        .explanation-box { animation: slideIn 0.4s ease-out; }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        input[type="radio"]:checked + span { background-color: #1e3a8a; color: white; border-color: #1e3a8a; }
+        .gender-female input[type="radio"]:checked + span { background-color: #be185d; border-color: #be185d; }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <!-- LANGUAGE TOGGLE -->
+    <div class="fixed top-4 right-4 z-50">
+        <button onclick="toggleLanguage()" class="bg-white border-2 border-blue-900 px-4 py-2 rounded-full font-bold text-blue-900 hover:bg-blue-50 shadow-md flex items-center gap-2">
+            <span id="lang-text">ID / EN</span>
+        </button>
+    </div>
+
+    <!-- START SCREEN -->
+    <div id="start-screen" class="max-w-md w-full bg-white rounded-3xl shadow-2xl p-8 border-b-8 border-blue-900">
+        <h1 id="ui-title" class="text-3xl font-bold text-blue-900 mb-2 text-center">Mission: Comparing Numbers</h1>
+        <p id="ui-welcome" class="text-gray-600 mb-8 text-center">Solve 30 comparison mysteries to become a Number Master!</p>
+        <div class="space-y-4 mb-8">
+            <div>
+                <label id="ui-label-name" class="block text-sm font-bold text-slate-700 mb-1">Detective Name</label>
+                <input type="text" id="input-name" placeholder="Enter your name..." class="w-full p-3 rounded-xl border-2 border-slate-200 focus:border-blue-900 transition-all">
+            </div>
+            <div>
+                <label id="ui-label-gender" class="block text-sm font-bold text-slate-700 mb-1">Gender</label>
+                <div class="flex gap-4">
+                    <label class="flex-1 cursor-pointer"><input type="radio" name="gender" value="Laki-laki" class="hidden" checked><span id="ui-male" class="block text-center p-3 rounded-xl border-2 border-slate-200 font-semibold text-slate-600">Male</span></label>
+                    <label class="flex-1 cursor-pointer gender-female"><input type="radio" name="gender" value="Perempuan" class="hidden"><span id="ui-female" class="block text-center p-3 rounded-xl border-2 border-slate-200 font-semibold text-slate-600">Female</span></label>
+                </div>
+            </div>
+        </div>
+        <button onclick="startGame()" id="ui-btn-start" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold py-4 rounded-2xl shadow-lg transition-colors">Start Mission</button>
+    </div>
+
+    <!-- GAME SCREEN -->
+    <div id="game-screen" class="max-w-3xl w-full bg-white rounded-3xl shadow-2xl overflow-hidden hidden-screen">
+        <div class="bg-blue-900 p-6 text-white flex justify-between items-center">
+            <div><span id="player-greeting" class="text-xs font-bold uppercase tracking-widest text-blue-300">DETECTIVE</span><h2 id="question-category" class="text-xl font-bold">Category</h2></div>
+            <div class="text-right"><span class="block text-xs opacity-75 text-emerald-300" id="ui-progress-label">MISSION PROGRESS</span><span id="question-number" class="text-xl font-bold">1 / 30</span></div>
+        </div>
+        <div class="w-full h-2 bg-gray-200"><div id="progress" class="h-full bg-emerald-500 transition-all duration-500" style="width: 0%"></div></div>
+        <div class="p-8">
+            <div id="retry-alert" class="hidden mb-4 p-3 bg-orange-100 text-orange-700 rounded-xl text-center font-bold text-sm">⚠️ <span id="ui-retry-text">Incorrect! 1 more chance.</span></div>
+            <div class="mb-10">
+                <p id="question-text" class="text-2xl text-slate-800 font-bold leading-snug text-center"></p>
+            </div>
+            <div id="options-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6"></div>
+            <div id="pembahasan-container" class="hidden mb-6">
+                <div id="feedback-pill" class="inline-block px-4 py-1 rounded-full text-sm font-bold mb-2"></div>
+                <div class="explanation-box bg-slate-50 border-l-4 border-blue-500 p-4 rounded-r-xl">
+                    <h4 id="ui-analysis-label" class="font-bold text-blue-900 mb-1">🔍 Analysis:</h4>
+                    <p id="explanation-text" class="text-slate-600 text-sm leading-relaxed"></p>
+                </div>
+            </div>
+            <div class="flex justify-between items-center border-t pt-6">
+                <button id="prev-btn" onclick="goToPrev()" class="nav-btn px-6 py-2 rounded-xl border-2 border-slate-200 text-slate-600 font-bold hover:bg-slate-50 transition-all">Back</button>
+                <button id="next-btn" onclick="goToNext()" class="nav-btn px-6 py-2 rounded-xl bg-blue-900 text-white font-bold hover:bg-blue-800 transition-all">Next</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- RESULT SCREEN -->
+    <div id="result-screen" class="max-w-md w-full bg-white rounded-3xl shadow-2xl p-10 text-center hidden-screen">
+        <h2 id="ui-result-title" class="text-3xl font-bold text-blue-900 mb-4">Mission Complete!</h2>
+        <div class="bg-blue-50 rounded-2xl p-6 mb-8 flex justify-around items-center">
+            <div class="text-center">
+                <span id="ui-score-label" class="block text-xs font-bold text-blue-800 uppercase tracking-widest mb-1">SCORE</span>
+                <div class="flex items-baseline justify-center gap-1">
+                    <span id="final-score" class="text-4xl font-black text-blue-900">0</span>
+                    <span class="text-lg font-bold text-blue-400">/</span>
+                    <span id="max-score" class="text-lg font-bold text-blue-400">3000</span>
+                </div>
+            </div>
+            <div class="h-12 w-px bg-blue-200"></div>
+            <div class="text-center">
+                <span id="ui-accuracy-label" class="block text-xs font-bold text-blue-800 uppercase tracking-widest mb-1">ACCURACY</span>
+                <span id="final-accuracy" class="text-4xl font-black text-blue-900">0%</span>
+            </div>
+        </div>
+        <p class="text-gray-600 mb-8" id="final-message">Well done!</p>
+        <button onclick="location.reload()" id="ui-btn-restart" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold py-4 rounded-2xl shadow-lg transition-colors">Play Again</button>
+    </div>
+
+    <script>
+        let playerName = "";
+        let currentLang = 'en';
+        let attemptsCount = 0;
+        let userAnswers = [];
+        let currentQuestion = 0;
+        let wrongChoices = [];
+
+        const questions = [
+            // 1-10 EASY
+            { category: {en: "Easy Comparison", id: "Perbandingan Mudah"}, text: {en: "Compare: 3,000 ... 1,000", id: "Bandingkan: 3.000 ... 1.000"}, options: [{en: ">", id: ">"}, {en: "<", id: "<"}], correct: 0, pembahasan: {en: "Look at the thousands digit: 3 is greater than 1.", id: "Lihat angka ribuan: 3 lebih besar dari 1."} },
+            { category: {en: "Easy Comparison", id: "Perbandingan Mudah"}, text: {en: "Compare: 5,600 ... 8,200", id: "Bandingkan: 5.600 ... 8.200"}, options: [{en: ">", id: ">"}, {en: "<", id: "<"}], correct: 1, pembahasan: {en: "Look at the thousands digit: 5 is smaller than 8.", id: "Lihat angka ribuan: 5 lebih kecil dari 8."} },
+            { category: {en: "Easy Comparison", id: "Perbandingan Mudah"}, text: {en: "Compare: 9,150 ... 4,700", id: "Bandingkan: 9.150 ... 4.700"}, options: [{en: ">", id: ">"}, {en: "<", id: "<"}], correct: 0, pembahasan: {en: "The thousands digit 9 is larger than 4.", id: "Angka ribuan 9 lebih besar dari 4."} },
+            { category: {en: "Size Check", id: "Cek Ukuran"}, text: {en: "Which is larger: 2,400 or 7,000?", id: "Mana yang lebih besar: 2.400 atau 7.000?"}, options: [{en: "2,400", id: "2.400"}, {en: "7,000", id: "7.000"}], correct: 1, pembahasan: {en: "7,000 is larger (7 thousands vs 2 thousands).", id: "7.000 lebih besar (7 ribuan vs 2 ribuan)."} },
+            { category: {en: "Size Check", id: "Cek Ukuran"}, text: {en: "Which is smaller: 6,300 or 3,600?", id: "Mana yang lebih kecil: 6.300 atau 3.600?"}, options: [{en: "6,300", id: "6.300"}, {en: "3,600", id: "3.600"}], correct: 1, pembahasan: {en: "3,600 is smaller (3 thousands vs 6 thousands).", id: "3.600 lebih kecil (3 ribuan vs 6 ribuan)."} },
+            { category: {en: "Easy Comparison", id: "Perbandingan Mudah"}, text: {en: "Compare: 1,200 ... 4,500", id: "Bandingkan: 1.200 ... 4.500"}, options: [{en: ">", id: ">"}, {en: "<", id: "<"}], correct: 1, pembahasan: {en: "1,200 is smaller than 4,500.", id: "1.200 lebih kecil dari 4.500."} },
+            { category: {en: "Easy Comparison", id: "Perbandingan Mudah"}, text: {en: "Compare: 8,900 ... 2,100", id: "Bandingkan: 8.900 ... 2.100"}, options: [{en: ">", id: ">"}, {en: "<", id: "<"}], correct: 0, pembahasan: {en: "8,900 is larger than 2,100.", id: "8.900 lebih besar dari 2.100."} },
+            { category: {en: "Identify Larger", id: "Identifikasi Terbesar"}, text: {en: "Identify the larger pile: 5,500 vs 1,500", id: "Identifikasi yang lebih besar: 5.500 vs 1.500"}, options: [{en: "5,500", id: "5.500"}, {en: "1,500", id: "1.500"}], correct: 0, pembahasan: {en: "5,500 has more thousands.", id: "5.500 punya lebih banyak ribuan."} },
+            { category: {en: "Crocodile Rule", id: "Aturan Buaya"}, text: {en: "The crocodile eats the biggest: 4,000 ... 2,000", id: "Buaya makan yang terbesar: 4.000 ... 2.000"}, options: [{en: ">", id: ">"}, {en: "<", id: "<"}], correct: 0, pembahasan: {en: "Mouth opens towards the larger number (4,000).", id: "Mulut terbuka ke arah angka yang lebih besar (4.000)."} },
+            { category: {en: "Easy Comparison", id: "Perbandingan Mudah"}, text: {en: "Compare: 7,200 ... 9,000", id: "Bandingkan: 7.200 ... 9.000"}, options: [{en: ">", id: ">"}, {en: "<", id: "<"}], correct: 1, pembahasan: {en: "7,200 is smaller than 9,000.", id: "7.200 lebih kecil dari 9.000."} },
+
+            // 11-20 MEDIUM
+            { category: {en: "Tie-breaker", id: "Penentu"}, text: {en: "Compare: 2,450 ... 2,100", id: "Bandingkan: 2.450 ... 2.100"}, options: [{en: ">", id: ">"}, {en: "<", id: "<"}], correct: 0, pembahasan: {en: "Thousands same, but hundreds 4 > 1.", id: "Ribuan sama, tapi ratusan 4 > 1."} },
+            { category: {en: "Tie-breaker", id: "Penentu"}, text: {en: "Compare: 5,340 ... 5,430", id: "Bandingkan: 5.340 ... 5.430"}, options: [{en: ">", id: ">"}, {en: "<", id: "<"}], correct: 1, pembahasan: {en: "Hundreds 3 < 4.", id: "Ratusan 3 < 4."} },
+            { category: {en: "Tie-breaker", id: "Penentu"}, text: {en: "Compare: 1,009 ... 1,090", id: "Bandingkan: 1.009 ... 1.090"}, options: [{en: ">", id: ">"}, {en: "<", id: "<"}], correct: 1, pembahasan: {en: "Tens 0 < 9.", id: "Puluhan 0 < 9."} },
+            { category: {en: "Close Check", id: "Cek Teliti"}, text: {en: "Which is larger: 7,500 or 7,499?", id: "Mana yang lebih besar: 7.500 atau 7.499?"}, options: [{en: "7,500", id: "7.500"}, {en: "7,499", id: "7.499"}], correct: 0, pembahasan: {en: "7,500 is larger by 1.", id: "7.500 lebih besar satu poin."} },
+            { category: {en: "Tie-breaker", id: "Penentu"}, text: {en: "Compare: 4,520 ... 4,250", id: "Bandingkan: 4.520 ... 4.250"}, options: [{en: ">", id: ">"}, {en: "<", id: "<"}], correct: 0, pembahasan: {en: "Hundreds 5 > 2.", id: "Ratusan 5 > 2."} },
+            { category: {en: "Tie-breaker", id: "Penentu"}, text: {en: "Compare: 8,880 ... 8,808", id: "Bandingkan: 8.880 ... 8.808"}, options: [{en: ">", id: ">"}, {en: "<", id: "<"}], correct: 0, pembahasan: {en: "Tens 8 > 0.", id: "Puluhan 8 > 0."} },
+            { category: {en: "Smaller Check", id: "Cek Terkecil"}, text: {en: "Which is smaller: 3,210 or 3,215?", id: "Mana yang lebih kecil: 3.210 atau 3.215?"}, options: [{en: "3,210", id: "3.210"}, {en: "3,215", id: "3.215"}], correct: 0, pembahasan: {en: "Ones 0 < 5.", id: "Satuan 0 < 5."} },
+            { category: {en: "Tie-breaker", id: "Penentu"}, text: {en: "Compare: 6,001 ... 6,100", id: "Bandingkan: 6.001 ... 6.100"}, options: [{en: ">", id: ">"}, {en: "<", id: "<"}], correct: 1, pembahasan: {en: "Hundreds 0 < 1.", id: "Ratusan 0 < 1."} },
+            { category: {en: "Identify Winner", id: "Cari Pemenang"}, text: {en: "Identify the winner (larger): 9,876 vs 9,900", id: "Cari yang lebih besar: 9.876 vs 9.900"}, options: [{en: "9,876", id: "9.876"}, {en: "9,900", id: "9.900"}], correct: 1, pembahasan: {en: "Hundreds 9 > 8.", id: "Ratusan 9 > 8."} },
+            { category: {en: "Tie-breaker", id: "Penentu"}, text: {en: "Compare: 2,220 ... 2,202", id: "Bandingkan: 2.220 ... 2.202"}, options: [{en: ">", id: ">"}, {en: "<", id: "<"}], correct: 0, pembahasan: {en: "Tens 2 > 0.", id: "Puluhan 2 > 0."} },
+
+            // 21-30 HARD
+            { category: {en: "Logic", id: "Logika"}, text: {en: "Is 1,000 larger than 999?", id: "Apakah 1.000 lebih besar dari 999?"}, options: [{en: "Yes", id: "Ya"}, {en: "No", id: "Tidak"}], correct: 0, pembahasan: {en: "1,000 has 4 digits (Thousands), 999 only has 3.", id: "1.000 punya 4 digit (Ribuan), 999 cuma 3."} },
+            { category: {en: "Swap Challenge", id: "Tukar Angka"}, text: {en: "2,350 swap 2 and 3. Is NEW larger?", id: "2.350 tukar 2 dan 3. Apakah angka BARU lebih besar?"}, options: [{en: "Yes (3,250)", id: "Ya (3.250)"}, {en: "No", id: "Tidak"}], correct: 0, pembahasan: {en: "Yes, thousands increase from 2 to 3.", id: "Ya, ribuan naik dari 2 menjadi 3."} },
+            { category: {en: "Zero Trap", id: "Jebakan Nol"}, text: {en: "Compare 4,050 ... 4,500. Which position determines the winner?", id: "4.050 ... 4.500. Posisi mana yang menentukan pemenang?"}, options: [{en: "Thousands", id: "Ribuan"}, {en: "Hundreds", id: "Ratusan"}, {en: "Tens", id: "Puluhan"}], correct: 1, pembahasan: {en: "Thousands are same (4), Hundreds determine it (0 vs 5).", id: "Ribuan sama, Ratusan yang menentukan (0 vs 5)."} },
+            { category: {en: "Smallest", id: "Terkecil"}, text: {en: "Smallest 4-digit number using: 2, 5, 8, 0", id: "Angka 4-digit terkecil dari: 2, 5, 8, 0"}, options: [{en: "0258", id: "0258"}, {en: "2058", id: "2058"}, {en: "2580", id: "2580"}], correct: 1, pembahasan: {en: "Put smallest non-zero (2) first, then zero.", id: "Taruh angka terkecil selain nol (2) di depan, lalu nol."} },
+            { category: {en: "Largest", id: "Terbesar"}, text: {en: "Largest 4-digit number using: 1, 9, 0, 4", id: "Angka 4-digit terbesar dari: 1, 9, 0, 4"}, options: [{en: "9410", id: "9410"}, {en: "9140", id: "9140"}, {en: "4910", id: "4910"}], correct: 0, pembahasan: {en: "Place digits largest to smallest: 9, 4, 1, 0.", id: "Urutkan dari besar ke kecil: 9, 4, 1, 0."} },
+            { category: {en: "Calculation", id: "Hitungan"}, text: {en: "Which is larger: (2 x 1,000)+300 OR 2,000+50?", id: "Mana lebih besar: (2 x 1.000)+300 ATAU 2.000+50?"}, options: [{en: "(2x1000)+300", id: "(2x1000)+300"}, {en: "2000+50", id: "2000+50"}], correct: 0, pembahasan: {en: "2,300 is greater than 2,050.", id: "2.300 lebih besar dari 2.050."} },
+            { category: {en: "Word Problem", id: "Soal Cerita"}, text: {en: "You have 4,500. Friend has 4,050. Who can buy a 4,200 snack?", id: "Anda punya 4.500. Teman punya 4.050. Siapa bisa beli jajan 4.200?"}, options: [{en: "You", id: "Anda"}, {en: "Friend", id: "Teman"}], correct: 0, pembahasan: {en: "4,500 > 4,200. Friend's money is not enough.", id: "4.500 > 4.200. Uang teman tidak cukup."} },
+            { category: {en: "True/False", id: "Benar/Salah"}, text: {en: "True or False: 7,999 > 8,000", id: "Benar atau Salah: 7.999 > 8.000"}, options: [{en: "True", id: "Benar"}, {en: "False", id: "Salah"}], correct: 1, pembahasan: {en: "False, 7 thousands < 8 thousands.", id: "Salah, 7 ribuan < 8 ribuan."} },
+            { category: {en: "Mystery", id: "Misteri"}, text: {en: "Number > 2,500 but < 2,505?", id: "Angka > 2.500 tapi < 2.505?"}, options: [{en: "2,506", id: "2.506"}, {en: "2,501", id: "2.501"}, {en: "2,499", id: "2.499"}], correct: 1, pembahasan: {en: "2,501 is between them.", id: "2.501 ada di antara keduanya."} },
+            { category: {en: "Order", id: "Urutan"}, text: {en: "Order smallest to largest: 1200, 1020, 2100, 1002", id: "Urutan terkecil ke terbesar: 1200, 1020, 2100, 1002"}, options: [{en: "1002, 1020, 1200, 2100", id: "1002, 1020, 1200, 2100"}, {en: "1002, 1200, 1020, 2100", id: "1002, 1200, 1020, 2100"}], correct: 0, pembahasan: {en: "1002 < 1020 < 1200 < 2100.", id: "1002 < 1020 < 1200 < 2100."} }
+        ];
+
+        const uiStrings = {
+            en: { title: "Mission: Comparing Numbers", welcome: "Solve 30 mysteries to become a math master!", labelName: "Detective Name", labelGender: "Gender", male: "Male", female: "Female", btnStart: "Start Mission", greeting: "DETECTIVE", retry: "Incorrect! 1 more chance.", analysis: "🔍 Analysis:", back: "Back", next: "Next", finish: "Finish", resultTitle: "Mission Complete!", btnRestart: "Retry", score: "Score", accuracy: "Accuracy", finalMsg: "Incredible, {name}! Comparison Master.", progress: "MISSION PROGRESS" },
+            id: { title: "Misi: Perbandingan Bilangan", welcome: "Pecahkan 30 misteri untuk jadi master matematika!", labelName: "Nama Detektif", labelGender: "Gender", male: "Laki-laki", female: "Perempuan", btnStart: "Mulai Misi", greeting: "DETEKTIF", retry: "Salah! 1 kesempatan lagi.", analysis: "🔍 Analisis:", back: "Kembali", next: "Lanjut", finish: "Selesai", resultTitle: "Misi Selesai!", btnRestart: "Ulangi", score: "Skor", accuracy: "Akurasi", finalMsg: "Luar biasa, {name}! Master Perbandingan.", progress: "PROGRES MISI" }
+        };
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'id' : 'en';
+            updateUI();
+            if (document.getElementById('game-screen').offsetParent !== null) renderQuestion();
+        }
+
+        function updateUI() {
+            const s = uiStrings[currentLang];
+            document.getElementById('ui-title').innerText = s.title;
+            document.getElementById('ui-welcome').innerText = s.welcome;
+            document.getElementById('ui-label-name').innerText = s.labelName;
+            document.getElementById('ui-label-gender').innerText = s.labelGender;
+            document.getElementById('ui-male').innerText = s.male;
+            document.getElementById('ui-female').innerText = s.female;
+            document.getElementById('ui-btn-start').innerText = s.btnStart;
+            document.getElementById('ui-retry-text').innerText = s.retry;
+            document.getElementById('ui-analysis-label').innerText = s.analysis;
+            document.getElementById('ui-result-title').innerText = s.resultTitle;
+            document.getElementById('ui-btn-restart').innerText = s.btnRestart;
+            document.getElementById('ui-score-label').innerText = s.score;
+            document.getElementById('ui-accuracy-label').innerText = s.accuracy;
+            document.getElementById('ui-progress-label').innerText = s.progress;
+            document.getElementById('prev-btn').innerText = s.back;
+            if (playerName) document.getElementById('player-greeting').innerText = `${s.greeting} ${playerName.toUpperCase()}`;
+        }
+
+        function startGame() {
+            playerName = document.getElementById('input-name').value.trim() || "Detective";
+            document.getElementById('start-screen').classList.add('hidden-screen');
+            document.getElementById('game-screen').classList.remove('hidden-screen');
+            updateUI();
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const q = questions[currentQuestion];
+            const s = uiStrings[currentLang];
+            document.getElementById('question-category').innerText = q.category[currentLang];
+            document.getElementById('question-text').innerText = q.text[currentLang];
+            document.getElementById('question-number').innerText = `${currentQuestion + 1} / ${questions.length}`;
+            
+            const optionsGrid = document.getElementById('options-grid');
+            optionsGrid.innerHTML = '';
+            const ansState = userAnswers[currentQuestion];
+
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "card bg-white border-2 border-slate-200 p-6 rounded-xl text-center font-bold text-xl transition-all hover:border-blue-500 hover:bg-blue-50";
+                if (ansState !== undefined) {
+                    btn.disabled = true;
+                    if (idx === q.correct) btn.classList.add('bg-emerald-50', 'border-emerald-500', 'text-emerald-700');
+                    else if (idx === ansState.choiceIndex && !ansState.correct) btn.classList.add('bg-red-50', 'border-red-500', 'text-red-700');
+                } else {
+                    if (wrongChoices.includes(idx)) { btn.disabled = true; btn.classList.add('bg-red-50', 'opacity-60'); }
+                    else { btn.onclick = () => checkAnswer(idx); }
+                }
+                btn.innerHTML = `<span>${opt[currentLang]}</span>`;
+                optionsGrid.appendChild(btn);
+            });
+
+            const container = document.getElementById('pembahasan-container');
+            const alertBox = document.getElementById('retry-alert');
+            if (ansState) {
+                container.classList.remove('hidden');
+                alertBox.classList.add('hidden');
+                const pill = document.getElementById('feedback-pill');
+                pill.innerText = ansState.correct ? (currentLang === 'en' ? "CORRECT!" : "BERHASIL!") : (currentLang === 'en' ? "INACCURATE" : "KURANG AKURAT");
+                pill.className = `inline-block px-4 py-1 rounded-full text-xs font-bold mb-2 ${ansState.correct ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}`;
+                document.getElementById('explanation-text').innerText = q.pembahasan[currentLang];
+            } else {
+                container.classList.add('hidden');
+                attemptsCount === 1 ? alertBox.classList.remove('hidden') : alertBox.classList.add('hidden');
+            }
+            document.getElementById('prev-btn').disabled = currentQuestion === 0;
+            document.getElementById('next-btn').innerText = currentQuestion === questions.length - 1 ? s.finish : s.next;
+            document.getElementById('progress').style.width = ((currentQuestion + 1) / questions.length * 100) + '%';
+        }
+
+        function checkAnswer(idx) {
+            const q = questions[currentQuestion];
+            if (idx === q.correct) {
+                userAnswers[currentQuestion] = { choiceIndex: idx, correct: true, attempts: attemptsCount + 1 };
+                attemptsCount = 0; wrongChoices = []; renderQuestion();
+            } else {
+                if (attemptsCount === 0) { attemptsCount++; wrongChoices.push(idx); renderQuestion(); }
+                else { userAnswers[currentQuestion] = { choiceIndex: idx, correct: false, attempts: 2 }; attemptsCount = 0; wrongChoices = []; renderQuestion(); }
+            }
+        }
+
+        function goToNext() {
+            if (userAnswers[currentQuestion] === undefined) return;
+            if (currentQuestion < questions.length - 1) { currentQuestion++; attemptsCount = 0; wrongChoices = []; renderQuestion(); }
+            else showResult();
+        }
+
+        function goToPrev() { if (currentQuestion > 0) { currentQuestion--; attemptsCount = 0; wrongChoices = []; renderQuestion(); } }
+
+        function showResult() {
+            document.getElementById('game-screen').classList.add('hidden-screen');
+            document.getElementById('result-screen').classList.remove('hidden-screen');
+            let score = 0, correct = 0;
+            userAnswers.forEach(a => { if (a && a.correct) { correct++; score += a.attempts === 1 ? 100 : 50; } });
+            document.getElementById('final-score').innerText = score;
+            document.getElementById('max-score').innerText = questions.length * 100;
+            document.getElementById('final-accuracy').innerText = Math.round((correct / questions.length) * 100) + '%';
+            document.getElementById('final-message').innerText = uiStrings[currentLang].finalMsg.replace("{name}", playerName);
+        }
+        updateUI();
+    </script>
+</body>
+</html>
